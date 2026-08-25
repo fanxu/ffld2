@@ -275,11 +275,11 @@ void HOGPyramid::Hog(const JPEGImage & image, Level & level, int padx, int pady,
 			const Scalar magnitude1 = detail::HOGTable::Singleton().magnitudes[argDy][argDx][1];
 			
 			// Bilinear interpolation
-			const Scalar xp = (x + static_cast<Scalar>(0.5)) * invCellSize + padx - 0.5f;
+			const Scalar xpos = (x + static_cast<Scalar>(0.5)) * invCellSize + padx - 0.5f;
 			const Scalar yp = (y + static_cast<Scalar>(0.5)) * invCellSize + pady - 0.5f;
-			const int ixp = xp;
+			const int ixp = xpos;
 			const int iyp = yp;
-			const Scalar xp0 = xp - ixp;
+			const Scalar xp0 = xpos - ixp;
 			const Scalar yp0 = yp - iyp;
 			const Scalar xp1 = 1 - xp0;
 			const Scalar yp1 = 1 - yp0;
@@ -316,6 +316,8 @@ void HOGPyramid::Hog(const JPEGImage & image, Level & level, int padx, int pady,
 			// Use the green channel if available
 			const uint8_t g = line[x * depth + (depth > 1)];
 			
+			const int xm = max(x - 1, 0);
+			const int xp = min(x + 1, width - 1);
 			const int lbp = (static_cast<int>(linem[xm * depth + (depth > 1)] >= g)     ) |
 							(static_cast<int>(linem[x  * depth + (depth > 1)] >= g) << 1) |
 							(static_cast<int>(linem[xp * depth + (depth > 1)] >= g) << 2) |
@@ -360,7 +362,7 @@ void HOGPyramid::Hog(const JPEGImage & image, Level & level, int padx, int pady,
 					
 					// Bilinear interpolation
 					const int bin0 = hue;
-					const int bin1 = (hue0 < 5) ? (hue0 + 1) : 0;
+					const int bin1 = (bin0 < 5) ? (bin0 + 1) : 0;
 					const Scalar alpha = hue - bin0;
 					const Scalar magnitude0 = saturation * normalization * (1 - alpha);
 					const Scalar magnitude1 = saturation * normalization * alpha;
